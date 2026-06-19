@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+models/
+data/train.csv
+data/test.csv
+data/tenant_applications_full.csv
+data/data_summary.json
+reports/audit_log.json

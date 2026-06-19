@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      BEDROCK_MODE: local
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Prepare data
+        run: python src/data_prep.py
+
+      - name: Train model (promotion-gated by tests/test_model.py)
+        run: python src/train_model.py
+
+      - name: Run unit tests
+        run: pytest tests/ -v
+
+      - name: Fairness disparity gate
+        run: |
+          python -c "
+          import json
+          from src.fairness_guardrails import FairnessGuardrail
+          metrics = json.load(open('models/metrics.json'))
+          warnings = FairnessGuardrail().rolling_disparity_check(
+              metrics['fairness_audit_high_risk_rate_by_group']
+          )
+          for w in warnings:
+              print('::warning::' + w)
+          "

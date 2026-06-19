@@ -1,0 +1,13 @@
+pandas==2.2.2
+scikit-learn==1.5.1
+xgboost==2.1.0
+faiss-cpu==1.8.0
+boto3==1.34.144
+streamlit==1.37.0
+joblib==1.4.2
+pytest==8.3.2
+
+# Production AWS deployment (sagemaker_launch.py only - not required for the
+# local demo path, kept separate so CI doesn't need an AWS-account-bound
+# package set):
+# sagemaker==2.224.0
